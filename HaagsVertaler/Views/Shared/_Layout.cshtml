@@ -28,7 +28,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;600;700;800&family=Rubik&display=swap" rel="stylesheet">
 
-	<style>@Html.Raw(System.IO.File.ReadAllText("wwwroot/site.css"));</style>
+	<style nonce="@Context.CspNonce()">@Html.Raw(System.IO.File.ReadAllText("wwwroot/site.css"));</style>
 </head>
 
 <body>
@@ -63,10 +63,10 @@
 	</p>
 </footer>
 	
-	<script>@Html.Raw(System.IO.File.ReadAllText("wwwroot/site.js"));</script>
+	<script nonce="@Context.CspNonce()">@Html.Raw(System.IO.File.ReadAllText("wwwroot/site.js"));</script>
 
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-4L4JPR01EL"></script>
-	<script>
+	<script async nonce="@Context.CspNonce()" src="https://www.googletagmanager.com/gtag/js?id=G-4L4JPR01EL"></script>
+	<script nonce="@Context.CspNonce()">
 	  window.dataLayer = window.dataLayer || [];
 	  function gtag(){window.dataLayer.push(arguments);}
 	  gtag('js', new Date());
