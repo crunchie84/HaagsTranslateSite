@@ -25,6 +25,7 @@ namespace HaagsVertaler
           services.AddResponseCompression();
           services.AddRazorPages()
               .AddRazorRuntimeCompilation();
+          services.AddHaagsRateLimits();
           services.AddMcpServer()
               .WithHttpTransport(options => options.Stateless = true)
               .WithToolsFromAssembly();
@@ -65,6 +66,7 @@ namespace HaagsVertaler
           });
 
           app.UseRouting();
+          app.UseRateLimiter();
 
           app.UseAuthorization();
 
@@ -73,7 +75,7 @@ namespace HaagsVertaler
               endpoints.MapControllerRoute(
                   name: "default",
                   pattern: "{controller=Home}/{action=Index}/{id?}");
-              endpoints.MapMcp("/mcp");
+              endpoints.MapMcp("/mcp").RequireRateLimiting(RateLimits.Mcp);
 
               // Discovery-documenten voor MCP Server Cards (SEP-2127) + Agentic Resource
               // Discovery. De AI Catalog staat op de well-known URI en verwijst naar de

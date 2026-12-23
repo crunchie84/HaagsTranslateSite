@@ -1,5 +1,6 @@
 ﻿using HaagsVertaler.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace HaagsVertaler.Controllers
 {
@@ -23,10 +24,14 @@ namespace HaagsVertaler.Controllers
     
     [HttpGet]
     [Route("~/api")]
+    [EnableRateLimiting(RateLimits.Api)]
     public IActionResult TranslateApi([FromQuery] string text)
     {
       if (string.IsNullOrEmpty(text))
         return BadRequest(new { error = "Geef de Nederlandse tekst mee in de queryparameter 'text', bijvoorbeeld /api?text=Ik+ga+naar+de+markt" });
+
+      if (text.Length > TranslationViewModel.MaxSourceLength)
+        return BadRequest(new { error = $"De tekst is te lang: maximaal {TranslationViewModel.MaxSourceLength} tekens per verzoek." });
 
       var vm = new TranslationViewModel
       {
