@@ -23,12 +23,15 @@ namespace HaagsVertaler.Controllers
     
     [HttpGet]
     [Route("~/api")]
-    public JsonResult TranslateApi([FromQuery] string text)
+    public IActionResult TranslateApi([FromQuery] string text)
     {
+      if (string.IsNullOrEmpty(text))
+        return BadRequest(new { error = "Geef de Nederlandse tekst mee in de queryparameter 'text', bijvoorbeeld /api?text=Ik+ga+naar+de+markt" });
+
       var vm = new TranslationViewModel
       {
         Source = text,
-        Result = string.IsNullOrEmpty(text) ? null : HaagsTranslator.Translator.Translate(text)
+        Result = HaagsTranslator.Translator.Translate(text)
       }; 
       
       return Json(vm);
