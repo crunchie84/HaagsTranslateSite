@@ -17,6 +17,11 @@ Er is een Model Context Protocol (MCP) server beschikbaar, zodat AI-agents zoals
 
 - [JSON-API](https://haags.nu/api?text=Ik+ga+naar+de+markt): `GET /api?text=<nederlandse tekst>` geeft `{ "source": "...", "result": "<haags>" }` terug.
 
+## Limieten
+
+- Maximaal 5000 tekens per vertaling.
+- Per IP-adres maximaal 60 verzoeken per minuut op de API en 300 op de MCP-server. Daarboven volgt een 429 met een `Retry-After`-header.
+
 ## Pagina's
 
 - [Vertaalmachine](https://haags.nu/): het webformulier om Nederlands naar Haags te vertalen.
