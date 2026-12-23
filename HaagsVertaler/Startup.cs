@@ -25,6 +25,9 @@ namespace HaagsVertaler
           services.AddResponseCompression();
           services.AddRazorPages()
               .AddRazorRuntimeCompilation();
+          // Web.config zet X-Frame-Options al op DENY; antiforgery voegt anders een tweede,
+          // tegenstrijdige waarde (SAMEORIGIN) toe.
+          services.AddAntiforgery(options => options.SuppressXFrameOptionsHeader = true);
           services.AddHaagsRateLimits();
           services.AddMcpServer()
               .WithHttpTransport(options => options.Stateless = true)
@@ -44,6 +47,7 @@ namespace HaagsVertaler
           }
 
           app.UseHttpsRedirection();
+          app.UseSecurityHeaders();
           app.UseStaticFiles(new StaticFileOptions()
           {
               HttpsCompression = Microsoft.AspNetCore.Http.Features.HttpsCompressionMode.Compress,               
