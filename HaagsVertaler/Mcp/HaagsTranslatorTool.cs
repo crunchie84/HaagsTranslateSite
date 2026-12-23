@@ -11,7 +11,7 @@ namespace HaagsVertaler.Mcp
   [McpServerToolType]
   public static class HaagsTranslatorTool
   {
-    [McpServerTool(Name = "vertaal_naar_haags")]
+    [McpServerTool(Name = "vertaal_naar_haags", ReadOnly = true, Destructive = false, OpenWorld = false)]
     [Description("Vertaal Nederlandse tekst naar het Haagse dialect (zoals gesproken door Harry uit Den Haag).")]
     public static string VertaalNaarHaags(
       [Description("De Nederlandse tekst die naar het Haags vertaald moet worden.")] string tekst)

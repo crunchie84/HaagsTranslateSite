@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -48,10 +49,17 @@ namespace HaagsVertaler
               OnPrepareResponse = (context) =>
               {
                   var headers = context.Context.Response.GetTypedHeaders();
+
+                  // Tekstbestanden voor crawlers en agents (llms.txt, robots.txt) hebben een
+                  // vaste URL, dus die cachen we kort zodat wijzigingen snel doorkomen.
+                  var isTextFile = context.File.Name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase);
+                  if (isTextFile)
+                      context.Context.Response.ContentType = "text/plain; charset=utf-8";
+
                   headers.CacheControl = new Microsoft.Net.Http.Headers.CacheControlHeaderValue
                   {
                       Public = true,
-                      MaxAge = TimeSpan.FromDays(365)
+                      MaxAge = isTextFile ? TimeSpan.FromHours(1) : TimeSpan.FromDays(365)
                   };
               }
           });
@@ -87,7 +95,8 @@ namespace HaagsVertaler
           HttpContext context, IWebHostEnvironment env, string fileName, string contentType)
       {
           var path = Path.Combine(env.WebRootPath, "well-known", fileName);
-          var etag = $"\"{fileName}-1.0.0\"";
+          var content = await File.ReadAllBytesAsync(path, context.RequestAborted);
+          var etag = $"\"{Convert.ToHexString(SHA256.HashData(content))}\"";
 
           var response = context.Response;
           response.Headers.AccessControlAllowOrigin = "*";
@@ -104,7 +113,7 @@ namespace HaagsVertaler
           }
 
           response.ContentType = contentType;
-          await response.SendFileAsync(path);
+          await response.Body.WriteAsync(content, context.RequestAborted);
       }
   }
 }

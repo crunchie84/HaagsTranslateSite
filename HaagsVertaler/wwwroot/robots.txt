@@ -1,0 +1,4 @@
+# Iedereen is welkom, ook AI-crawlers en -agents.
+# Informatie voor agents: https://haags.nu/llms.txt
+User-agent: *
+Allow: /
