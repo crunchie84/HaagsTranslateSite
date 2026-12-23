@@ -12,6 +12,7 @@ namespace HaagsVertaler
   {
     public const string Api = "api";
     public const string Mcp = "mcp";
+    public const string Form = "form";
 
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(1);
 
@@ -20,6 +21,7 @@ namespace HaagsVertaler
       return services.AddRateLimiter(options =>
       {
         options.AddPolicy(Api, context => PerIp(context, 60));
+        options.AddPolicy(Form, context => PerIp(context, 60));
 
         // Ruimer dan de API: gebruikers van gehoste agents (Claude, ChatGPT) delen
         // de IP-adressen van hun aanbieder.
@@ -32,8 +34,16 @@ namespace HaagsVertaler
           if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
 
-          await response.WriteAsJsonAsync(
-            new { error = "Te veel verzoeken. Probeer het over een minuut opnieuw." }, cancellationToken);
+          const string message = "Te veel verzoeken. Probeer het over een minuut opnieuw.";
+          if (context.HttpContext.Request.HasFormContentType)
+          {
+            response.ContentType = "text/plain; charset=utf-8";
+            await response.WriteAsync(message, cancellationToken);
+          }
+          else
+          {
+            await response.WriteAsJsonAsync(new { error = message }, cancellationToken);
+          }
         };
       });
     }

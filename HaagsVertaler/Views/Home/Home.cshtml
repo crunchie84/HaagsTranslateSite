@@ -24,6 +24,10 @@
 			{
 				@Html.TextAreaFor(f => f.Source, new { placeholder = "Het Nederlands", @class = "js-nederlands", aria_label = "Nederlandse tekst" })
 			}
+			@if (ViewBag.Error != null)
+			{
+				<p role="alert">@ViewBag.Error</p>
+			}
 		</section>
 		
 		<button type="submit" class="button">Vertaal!</button>

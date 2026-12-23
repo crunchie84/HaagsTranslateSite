@@ -1,4 +1,5 @@
 ﻿using HaagsVertaler.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -14,10 +15,25 @@ namespace HaagsVertaler.Controllers
 
     [HttpPost]
     [Route("~/")]
+    [EnableRateLimiting(RateLimits.Form)]
     public IActionResult IndexPost(TranslationViewModel vm)
     {
-      if(!string.IsNullOrEmpty(vm.Source))
-        vm.Result = HaagsTranslator.Translator.Translate(vm.Source);
+      vm.Result = null;
+
+      if (!string.IsNullOrEmpty(vm.Source))
+      {
+        // Browsers versturen regeleinden als \r\n, maar tellen ze voor maxlength als één teken.
+        var length = vm.Source.Replace("\r\n", "\n").Length;
+        if (length > TranslationViewModel.MaxSourceLength)
+        {
+          Response.StatusCode = StatusCodes.Status400BadRequest;
+          ViewBag.Error = $"De tekst is te lang: maximaal {TranslationViewModel.MaxSourceLength} tekens.";
+        }
+        else
+        {
+          vm.Result = HaagsTranslator.Translator.Translate(vm.Source);
+        }
+      }
     
       return View("Home", vm);
     }
