@@ -23,8 +23,7 @@ namespace HaagsVertaler
       public void ConfigureServices(IServiceCollection services)
       {
           services.AddResponseCompression();
-          services.AddRazorPages()
-              .AddRazorRuntimeCompilation();
+          services.AddRazorPages();
           // Web.config zet X-Frame-Options al op DENY; antiforgery voegt anders een tweede,
           // tegenstrijdige waarde (SAMEORIGIN) toe.
           services.AddAntiforgery(options => options.SuppressXFrameOptionsHeader = true);
